@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Software History Tree</title>
+<meta name="claude:search" content="An interactive tree-shaped timeline of software development history from 1843 to the 2020s. Readers pick a leaf to read its story, filter by era, slide through the years, or play an automatic tour.">
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1d2a24;--mute:#5c6b63;--line:#d5ddd3;--wood:#7a5b41;--e1:#a0661f;--e2:#1f7a68;--e3:#3567b0;--e4:#8a4a9e}
+@media (prefers-color-scheme:dark){:root{--bg:#111815;--card:#1a231f;--ink:#e6eee9;--mute:#9aaca2;--line:#2d3a34;--wood:#a88260;--e1:#e0a458;--e2:#4fc3a8;--e3:#7aa7ee;--e4:#c98bdc}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>h1{font:700 clamp(28px,7vw,42px)/1.15 Georgia,serif;margin:0 0 8px}header p{color:var(--mute);margin:0 0 16px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}</style>
+<header>
+<h1>The Software History Tree</h1>
+<p>From Ada Lovelace's notes (1843) to AI agents. Tap a leaf to read its story.</p>
+</header>
+<nav class="bar" id="filters" aria-label="Filter by era"></nav>
+<style>svg{width:100%;height:auto;display:block}.leaf{cursor:pointer;transition:opacity .3s}.leaf circle{stroke:var(--bg);stroke-width:3}.leaf text{fill:var(--ink);font-size:13px;text-anchor:middle}.leaf.off{opacity:.13}.leaf.sel circle{stroke:var(--ink);stroke-width:4}.leaf:focus{outline:none}.leaf:focus-visible circle{stroke:var(--ink);stroke-width:4}</style>
+<svg id="tree" viewBox="0 0 400 900" role="group" aria-label="Timeline tree, oldest years at the roots"></svg>
+<style>.panel{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c,var(--line));border-radius:14px;padding:12px 16px;box-shadow:0 -4px 20px #0002}.panel h2{margin:0;font:700 19px/1.3 Georgia,serif}.panel p{margin:4px 0 8px}.meta{color:var(--mute);font-size:13px}.ctl{display:flex;gap:8px;align-items:center}.ctl input{flex:1;min-width:0}</style>
+<section class="panel" id="panel">
+<div class="meta" id="meta"></div><h2 id="ttl"></h2><p id="txt" aria-live="polite"></p>
+<div class="ctl"><button id="prev" aria-label="Previous">‹</button><button id="play">▶ Tour</button><button id="next" aria-label="Next">›</button><button id="voice" aria-pressed="false">Voice</button></div>
+<div class="meta" id="note" role="status"></div>
+<div class="ctl"><label for="year" class="meta">Up to year <b id="yv"></b></label><input type="range" id="year" min="1843" max="2026" value="2026"></div>
+</section>
+<style>article{margin-top:32px}article h2{font:700 24px/1.3 Georgia,serif}</style>
+<article>
+<h2>Code: a goal or a means?</h2>
+<p>Each leap on this tree raised the level of abstraction: from wires and punched cards, to high-level languages, to shared libraries, and then to instructions in everyday language. What remains essential is the ability to frame a problem and to check that the result is right.</p>
+<p><b>For discussion:</b> as machines write more code, which skills should statistics and computing students strengthen?</p>
+</article>
+</main>
+<script>
+const eras=[["Pioneers","--e1",1843,1956],["Languages & Engineering","--e2",1957,1980],["PCs & the Web","--e3",1981,2007],["Cloud & AI","--e4",2008,2026]];
+const data=[[1843,"Lovelace's Notes","Long before computers existed, Ada Lovelace wrote out the steps for calculating Bernoulli numbers. The idea was to run them on a machine designed by Charles Babbage."],
+[1890,"Hollerith Tabulator","Counting a census by hand took years. Herman Hollerith built a machine that read punched cards, and it was used for the 1890 United States Census."],
+[1936,"Turing Machine","What can a machine actually compute? Alan Turing answered with a simple model of a computer, and also showed where its limits lie."],
+[1945,"Stored Program","John von Neumann wrote up the design of the EDVAC computer. Its key idea was to keep programs in the same memory as data."],
+[1952,"A-0 Compiler","Writing machine code was exhausting. Grace Hopper and her team built A-0, one of the forerunners of the compiler."],
+[1957,"FORTRAN","John Backus's team at IBM released FORTRAN. Scientists could now write programs that looked much like mathematical formulas."],
+[1959,"COBOL","Business and government needed a language of their own. COBOL was created for processing administrative data."],
+[1968,"Software Engineering","Software projects were often late and full of problems. A NATO conference in Germany tackled the issue, and the term software engineering caught on."],
+[1970,"Relational Model","E. F. Codd proposed storing data in tables that relate to one another. This became the foundation of SQL databases."],
+[1972,"The C Language","Dennis Ritchie developed C at Bell Labs. It was then used to rewrite the Unix operating system."],
+[1983,"Turbo Pascal","Borland made programming feel practical, with a fast editor and compiler in one affordable package."],
+[1991,"Web and Linux","A big year. The World Wide Web opened up to the public, and Linus Torvalds announced Linux."],
+[1995,"Java and JavaScript","Java promised that you could write a program once and run it anywhere. Meanwhile, JavaScript brought web pages to life."],
+[2001,"Agile Manifesto","Seventeen practitioners agreed that software should be built step by step, with flexibility and close collaboration with users."],
+[2005,"Git","Linus Torvalds created Git. Many people could now change the same code while keeping a full history."],
+[2008,"GitHub","GitHub arrived, and sharing and building code together became much easier."],
+[2013,"Docker Containers","Ever heard someone say, it works on my machine? Docker helps by packaging an application with everything it needs."],
+[2017,"The Transformer","Researchers at Google introduced the Transformer architecture, the foundation of today's large language models."],
+[2021,"AI Code Assistants","GitHub Copilot was introduced. As you type, AI suggests the next lines of code."],
+[2025,"Coding Agents","AI now does more than suggest. Agents are increasingly asked to read code, change it, and test it themselves."]];
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",tree=$("tree");
+const el=(t,a,p=tree)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const eraOf=y=>eras.findIndex(e=>y>=e[2]&&y<=e[3]);
+el("path",{d:"M186 900 Q198 450 199 30 L201 30 Q204 450 218 900Z",fill:"var(--wood)"});
+let sel=0,era=-1,max=2026,timer=null;
+const leaves=data.map((d,i)=>{
+const y=860-i*42,left=i%2==0,x=left?92:308,c=`var(${eras[eraOf(d[0])][1]})`;
+el("path",{d:`M200 ${y+22} Q${left?160:240} ${y} ${x} ${y}`,stroke:"var(--wood)","stroke-width":3,fill:"none"});
+const g=el("g",{class:"leaf",tabindex:0,role:"button","aria-label":d[0]+" "+d[1]});
+el("circle",{cx:x,cy:y,r:15,fill:c},g);
+el("text",{x,y:y+31},g).textContent=d[0]+" · "+d[1];
+g.onclick=()=>{stop();show(i)};
+g.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();stop();show(i)}};
+return g});
+const ok=i=>data[i][0]<=max&&(era<0||eraOf(data[i][0])==era);
+const player=new Audio();
+function speak(done){if($("voice").getAttribute("aria-pressed")!="true")return false;
+$("note").textContent="";player.onended=done||null;player.src="audio/"+data[sel][0]+".mp3";
+player.play().catch(e=>{if(e.name!="AbortError")$("note").textContent="Audio could not play. Tap Voice again."});return true}
+function show(i,quiet){sel=i;const d=data[i],e=eras[eraOf(d[0])];
+$("meta").textContent=d[0]+" · "+e[0]+" era";$("ttl").textContent=d[1];$("txt").textContent=d[2];
+$("panel").style.setProperty("--c",`var(${e[1]})`);
+leaves.forEach((g,k)=>{g.classList.toggle("off",!ok(k));g.classList.toggle("sel",k==i)});
+if(!quiet&&!timer)speak()}
+function step(n){const v=data.map((_,i)=>i).filter(ok);if(!v.length)return;let p=v.indexOf(sel);show(v[(p+n+v.length)%v.length]);leaves[sel].scrollIntoView({behavior:"smooth",block:"center"})}
+function stop(){clearTimeout(timer);timer=null;$("play").textContent="▶ Tour";player.pause();player.onended=null}
+function tour(){const v=data.map((_,i)=>i).filter(ok);if(!v.length)return stop();
+let p=0;$("play").textContent="❚❚ Pause";
+const go=()=>{show(v[p],true);leaves[v[p]].scrollIntoView({behavior:"smooth",block:"center"});
+const nx=()=>{if(!timer)return;clearTimeout(timer);if(++p<v.length)timer=setTimeout(go,700);else stop()};
+timer=setTimeout(nx,speak(()=>nx())?30000:5000)};timer=1;go()}
+["All",...eras.map(e=>e[0])].forEach((n,k)=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",k==0);
+b.onclick=()=>{stop();era=k-1;[...$("filters").children].forEach(x=>x.setAttribute("aria-pressed",x==b));const f=data.findIndex((_,i)=>ok(i));show(f<0?sel:f,true)};$("filters").appendChild(b)});
+$("year").oninput=e=>{stop();max=+e.target.value;$("yv").textContent=max;let l=0;data.forEach((_,i)=>{if(ok(i))l=i});show(l,true)};
+$("prev").onclick=()=>{stop();step(-1)};$("next").onclick=()=>{stop();step(1)};
+$("play").onclick=()=>timer?stop():tour();
+$("voice").onclick=e=>{const on=e.target.getAttribute("aria-pressed")!="true";stop();e.target.setAttribute("aria-pressed",on);if(on)speak()};
+addEventListener("keydown",e=>{if(e.target.id=="year")return;if(e.key=="ArrowRight"){stop();step(1)}if(e.key=="ArrowLeft"){stop();step(-1)}});
+$("yv").textContent=max;show(0,true);
+</script>
+</body>
+</html>
